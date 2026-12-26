@@ -30,11 +30,21 @@ small{color:#999}a.tel{color:var(--p)}[hidden]{display:none!important}
 .pole-list h3{font-size:1.4rem;margin-bottom:.25em}.pole-list div>div+div{margin-top:1.8rem}
 .about .go{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.6rem}.go a:not(.cta){color:#fff;text-underline-offset:.3em}
 
+/* Recensioni Google */
+#recensioni{margin-bottom:1rem}.score{margin:-.2rem 0 1rem;color:#ccc}.score b{color:var(--p);font-family:Oswald,sans-serif;font-size:1.35rem;letter-spacing:.04em}
+.track{display:flex;gap:.8rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.6rem;-webkit-overflow-scrolling:touch}
+.track::-webkit-scrollbar{height:6px}.track::-webkit-scrollbar-thumb{background:#333;border-radius:99px}
+.rev{flex:0 0 82%;scroll-snap-align:start;background:#111;border:1px solid #222;border-radius:18px;padding:1.05rem 1.1rem;color:#fff;text-decoration:none}
+.rev:hover,.rev:focus-visible{border-color:var(--p)}
+.stars{color:var(--p);letter-spacing:.08em;font-size:.95rem}.rev strong{display:block;margin:.35rem 0 .05rem}.rev p{margin:.55rem 0 0;color:#ddd;font-size:.95rem;line-height:1.45}
+.moreg{margin:.9rem 0 0}.moreg a{color:#fff;text-underline-offset:.3em}
+
 /* Piè di pagina */
 footer{border-top:1px solid #222;padding:3rem 1.2rem 2rem;text-align:center}
 .brand{display:flex;justify-content:center;align-items:center;gap:1.1rem;text-align:left}.brand img{height:76px;width:auto}
 .brand strong{display:block;font:700 1.8rem/1.2 Oswald,sans-serif;text-transform:uppercase}.brand b{color:var(--p)}.brand span{color:#999;font-size:.95rem}
-.social{display:flex;justify-content:center;gap:1rem;margin:2rem auto;padding-bottom:2rem;max-width:580px;border-bottom:1px solid #222}
+.addr{margin:1.15rem 0 0;font-size:.98rem}.addr a{color:#ccc;text-decoration:none}.addr a:hover,.addr a:focus-visible{color:var(--p)}
+.social{display:flex;justify-content:center;gap:1rem;margin:1.4rem auto 0;padding-bottom:2rem;max-width:580px;border-bottom:1px solid #222}
 .social a{display:grid;place-items:center;width:52px;height:52px;border:1px solid #333;border-radius:50%;background:#111;color:#ddd;transition:color .2s,border-color .2s}
 .social a:hover,.social a:focus-visible{color:var(--p);border-color:var(--p)}.social svg{width:22px;height:22px;fill:currentColor}
 .copy{color:#999;font-size:.9rem;margin:0}
