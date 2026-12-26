@@ -1,0 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&display=swap');
+
+#listino h2{position:relative;display:flex;align-items:center;justify-content:center;gap:.45rem;margin:0 0 2.2rem;padding:.25rem 0 .95rem;border-bottom:4px solid var(--p);font-family:"Bodoni Moda",Didot,"Times New Roman",serif;font-size:clamp(2.35rem,9vw,4.2rem);font-weight:400;line-height:1;letter-spacing:.025em;text-align:center;white-space:nowrap}
+#listino h2 b{display:inline;color:#fff;font:inherit}
+#listino h2::before,#listino h2::after{content:"";flex:0 0 24px;width:24px;height:58px;border:2px solid #fff;border-radius:12px;background:repeating-linear-gradient(145deg,#fff 0 7px,#111 7px 14px,#fff 14px 21px,#e8369f 21px 24px);box-shadow:0 0 0 3px #111,0 0 12px #000;transform:rotate(-7deg)}
+#listino h2::after{transform:rotate(7deg)}
+#listino ul{margin:0}
+#listino li{min-height:112px;padding:1.25rem 0;border:0;font-family:"Bodoni Moda",Didot,"Times New Roman",serif;font-size:clamp(1.55rem,6vw,2.15rem);font-weight:400;line-height:1.05}
+#listino li span{max-width:75%;color:#fff}
+#listino li b{color:#fff;font-family:"Bodoni Moda",Didot,"Times New Roman",serif;font-size:clamp(1.55rem,6vw,2.15rem);font-weight:400}
+@media (max-width:420px){#listino h2{gap:.25rem;font-size:clamp(1.75rem,8.7vw,2.5rem)}#listino h2::before,#listino h2::after{flex-basis:17px;width:17px;height:46px}#listino li{min-height:96px;font-size:clamp(1.35rem,6.1vw,1.75rem)}#listino li b{font-size:inherit}}
