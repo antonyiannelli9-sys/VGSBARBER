@@ -1,0 +1,40 @@
+:root{--p:#e8369f}*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#000;color:#fff;font:17px/1.7 Inter,sans-serif;color-scheme:dark}
+h1,h2,h3{font-family:Oswald,sans-serif;text-transform:uppercase;line-height:1.15;margin:0 0 .5em}h1{font-size:clamp(2.6rem,11vw,4.5rem)}h2{font-size:2.3rem}h1 b,h2 b{color:var(--p);display:block}
+header{position:sticky;top:0;z-index:2;background:#000;border-bottom:1px solid #222;display:flex;align-items:center;gap:1rem;padding:.8rem 1rem}
+.vg{margin-right:auto}.vg img{display:block;height:52px;width:auto}
+.cta,button{background:var(--p);color:#fff;border:0;border-radius:99px;padding:.7rem 1.5rem;font:600 1rem Inter,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 0 22px #e8369f66}
+button.alt{background:#000;border:1px solid #444;box-shadow:none}button.on{background:var(--p)}button:disabled{opacity:.35;cursor:default}
+#burger{background:none;box-shadow:none;font-size:1.7rem;padding:0 .3rem}
+#menu{position:absolute;top:100%;right:0;left:0;background:#111;padding:.5rem 1.5rem}#menu a{display:block;color:#fff;text-decoration:none;padding:.6rem}
+main{max-width:620px;margin:auto;padding:1.5rem 1.2rem}section{margin-bottom:3.5rem;scroll-margin-top:5rem}
+.hero{text-align:center;background:radial-gradient(closest-side,#e8369f22,transparent)}.hero img{width:min(330px,80%);height:auto;filter:drop-shadow(0 0 30px #e8369f55)}
+.pill{display:table;margin:2rem auto;border:1px solid #e8369f66;border-radius:99px;padding:.4rem 1.4rem;color:var(--p);letter-spacing:.1em;font-size:.95rem}
+.hero p{color:#ccc;font-weight:300;font-size:1.15rem}
+.card{background:#111;border:1px solid #222;border-radius:24px;padding:1.8rem}
+label{display:block;text-transform:uppercase;color:#999;font-size:.9rem;letter-spacing:.04em;margin-top:1.1rem}
+input,select{width:100%;background:#000;color:#fff;border:1px solid #2a2a2a;border-radius:16px;padding:1rem;font:inherit;margin-top:.3rem}
+.times{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0 1.5rem}
+ul{padding:0;list-style:none}li,.row{display:flex;justify-content:space-between;align-items:center;gap:.8rem;border-bottom:1px solid #222;padding:.8rem 0}li b{color:var(--p);white-space:nowrap}
+#msg{position:fixed;bottom:1rem;left:1rem;right:1rem;margin:auto;max-width:600px;background:#fff;color:#000;border-radius:14px;padding:.8rem 1rem}#msg:empty{display:none}
+small{color:#999}a.tel{color:var(--p)}[hidden]{display:none!important}
+
+/* Chi siamo */
+#menu a[aria-current]{color:var(--p)}
+.about h1{margin-top:.4em}.about .lead{font-size:1.35rem;line-height:1.5;margin:0 0 1rem}.about p{color:#ccc;margin:0}
+.pole-list{display:grid;grid-template-columns:18px 1fr;gap:1.6rem}
+.pole{position:relative;overflow:hidden;border-radius:99px;border:1px solid #444}
+.pole::before{content:"";position:absolute;inset:-60px 0 0;background:repeating-linear-gradient(-45deg,var(--p) 0 10.607px,#fff 10.607px 21.213px,#111 21.213px 42.426px);animation:pole 5s linear infinite}
+@keyframes pole{to{transform:translateY(60px)}}
+@media (prefers-reduced-motion:reduce){.pole::before{animation:none}}
+.pole-list h3{font-size:1.4rem;margin-bottom:.25em}.pole-list div>div+div{margin-top:1.8rem}
+.about .go{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.6rem}.go a:not(.cta){color:#fff;text-underline-offset:.3em}
+
+/* Piè di pagina */
+footer{border-top:1px solid #222;padding:3rem 1.2rem 2rem;text-align:center}
+.brand{display:flex;justify-content:center;align-items:center;gap:1.1rem;text-align:left}.brand img{height:76px;width:auto}
+.brand strong{display:block;font:700 1.8rem/1.2 Oswald,sans-serif;text-transform:uppercase}.brand b{color:var(--p)}.brand span{color:#999;font-size:.95rem}
+.social{display:flex;justify-content:center;gap:1rem;margin:2rem auto;padding-bottom:2rem;max-width:580px;border-bottom:1px solid #222}
+.social a{display:grid;place-items:center;width:52px;height:52px;border:1px solid #333;border-radius:50%;background:#111;color:#ddd;transition:color .2s,border-color .2s}
+.social a:hover,.social a:focus-visible{color:var(--p);border-color:var(--p)}.social svg{width:22px;height:22px;fill:currentColor}
+.copy{color:#999;font-size:.9rem;margin:0}

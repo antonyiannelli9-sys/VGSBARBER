@@ -1,0 +1,96 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VG’s Barber</title><link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"></head><body>
+<header><a class="vg" href="#home"><img src="/logo.svg" width="877" height="837" alt="VG’s Barber – Home"></a><a class="cta" href="#prenota">Prenota Ora</a><button id="burger" aria-label="Menu">☰</button>
+<nav id="menu" hidden><a href="#home">Home</a><a href="/chi-siamo">Chi siamo</a><a href="#listino">Listino</a><a href="#prenota">Prenota</a><a href="#admin">Area admin</a></nav></header>
+<main>
+<div id="site">
+<section class="hero" id="home"><img src="/logo.svg" width="877" height="837" alt="VG’s Barber"><span class="pill">✂ BARBERSHOP MODERNO</span><h1>Stile, precisione, <b>carattere.</b></h1><p>Non un semplice taglio, ma un’esperienza su misura. Uniamo la tradizione della rasatura classica alle tendenze più contemporanee per esaltare la tua personalità.</p></section>
+<section id="listino"><h2>Listino <b>prezzi</b></h2><ul id="price"></ul></section>
+<section id="prenota" class="card"><h2>Prenotazione <b>rapida</b></h2><p><small>Scegli servizio, giorno e orario: il posto viene riservato subito.</small></p>
+<label for="nome">Nome e cognome</label><input id="nome" maxlength="60" autocomplete="name" placeholder="Es. Marco Rossi">
+<label for="tel">Telefono</label><input id="tel" type="tel" maxlength="20" autocomplete="tel" placeholder="Es. 340 123 4567">
+<label for="srv">Servizio desiderato</label><select id="srv"></select>
+<label for="data">Data preferita</label><input type="date" id="data">
+<label>Orario</label><div class="times" id="times"></div>
+<button id="book">Conferma prenotazione</button></section>
+</div>
+<div id="admin" hidden><h2>Area <b>admin</b></h2>
+<div id="login"><label for="pw">Password</label><input id="pw" type="password"><p><button id="enter">Accedi</button></p></div>
+<div id="panel" hidden><section class="card"><h3>Gestisci gli slot</h3><label for="day">Giorno</label><input type="date" id="day"><div id="slots"></div></section>
+<section><h3>Tutte le prenotazioni</h3><div id="all"></div></section></div></div>
+</main><footer>
+<div class="brand"><img src="/logo.svg" width="877" height="837" alt=""><div><strong>VG’s <b>Barber</b></strong><span>Stile, Precisione, Carattere.</span></div></div>
+<div class="social">
+<a href="https://www.instagram.com/vgs_barberia/" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true"><use href="/social.svg#instagram"/></svg></a>
+<a href="https://www.facebook.com/profile.php?id=61593079972433" target="_blank" rel="noopener" aria-label="Facebook"><svg aria-hidden="true"><use href="/social.svg#facebook"/></svg></a>
+<a href="https://www.tiktok.com/@etnappolag" target="_blank" rel="noopener" aria-label="TikTok"><svg aria-hidden="true"><use href="/social.svg#tiktok"/></svg></a>
+<a href="https://wa.me/393791614700" target="_blank" rel="noopener" aria-label="WhatsApp"><svg aria-hidden="true"><use href="/social.svg#whatsapp"/></svg></a>
+</div>
+<p class="copy">© 2026 VG’s Barber. Tutti i diritti riservati.</p>
+</footer><p id="msg" role="status"></p>
+<script>
+const API_URL=""; // incolla qui l'URL /exec di Google Apps Script
+const SERVIZI=[["Taglio uomo",13],["Shampoo",5],["Taglio + shampoo",15],["Barba",8],["Taglio + barba",18],["Taglio + barba + shampoo",20],["Taglio bimbo (0-10 anni)",10]];
+const FERIALE=[10,11,12,15,16,17,18], ORARI={1:FERIALE,2:FERIALE,4:FERIALE,5:FERIALE,6:[9,10,11,12,13,14,15,16,17]};
+const $=i=>document.getElementById(i), pad=n=>String(n).padStart(2,"0");
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const slotsOf=g=>g?(ORARI[new Date(g+"T12:00").getDay()]||[]).map(h=>`${g}T${pad(h)}:00`):[];
+const past=s=>new Date(s)<=new Date();
+const quando=s=>new Date(s).toLocaleString("it-IT",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x||"";if(c)e.className=c;return e};
+let pw="",scelto="",timer;
+const say=t=>{$("msg").textContent=t;clearTimeout(timer);timer=setTimeout(()=>$("msg").textContent="",6000)};
+// Modalità prova (senza API_URL): dati solo in questo browser
+function demo(q){let d={pren:[],chiusi:[]};try{d=JSON.parse(localStorage.vg2)}catch{}
+ const busy=()=>[...d.pren.map(p=>p.slot),...d.chiusi], not=a=>a.filter(x=>(x.slot||x)!==q.slot);
+ if(q.a==="occupati")return{busy:busy()};
+ if(q.a==="lista")return d;
+ if(q.a==="prenota"){if(busy().includes(q.slot))return{errore:"Orario appena occupato."};d.pren.push({slot:q.slot,titolo:`${q.servizio} – ${q.nome}`,tel:q.tel})}
+ if(q.a==="chiudi"&&!busy().includes(q.slot))d.chiusi.push(q.slot);
+ if(q.a==="apri")d.chiusi=not(d.chiusi);
+ if(q.a==="annulla")d.pren=not(d.pren);
+ try{localStorage.vg2=JSON.stringify(d)}catch{}return{}}
+async function api(q){
+ const r=API_URL?await (await fetch(API_URL,{method:"POST",body:JSON.stringify(q)})).json():demo(q);
+ if(r.errore)throw Error(r.errore);return r}
+const run=f=>async()=>{try{await f()}catch(e){say(e instanceof TypeError?"Connessione non riuscita, riprova.":e.message)}};
+async function showTimes(){
+ scelto="";const g=$("data").value,box=$("times");box.replaceChildren("Carico gli orari…");
+ const {busy}=await api({a:"occupati"});if(g!==$("data").value)return;box.replaceChildren();
+ slotsOf(g).filter(s=>!past(s)&&!busy.includes(s)).forEach(s=>{const b=el("button",s.slice(11),"alt");
+  b.onclick=()=>{box.querySelectorAll("button").forEach(x=>x.className="alt");b.className="on";scelto=s};box.append(b)});
+ if(!box.children.length)box.append(el("small",g?"Nessun orario disponibile: scegli un altro giorno.":"Scegli prima una data."));
+}
+async function showAdmin(){
+ const g=$("day").value,d=await api({a:"lista",pw});
+ const azione=(txt,a,slot)=>{const b=el("button",txt,"alt");b.onclick=run(async()=>{
+  if(a==="annulla"&&!b.dataset.ok){b.dataset.ok=1;b.textContent="Conferma annullo";return}
+  b.disabled=true;await api({a,slot,pw});await showAdmin()});return b};
+ const riga=(t,sub,btn)=>{const r=el("div","","row"),i=el("div");i.append(el("strong",t),el("br"),el("small",sub));r.append(i);if(btn)r.append(btn);return r};
+ $("slots").replaceChildren(...slotsOf(g).map(s=>{const p=d.pren.find(x=>x.slot===s);
+  if(p)return riga(s.slice(11),`Prenotato: ${p.titolo}`);
+  if(d.chiusi.includes(s))return riga(s.slice(11),"Eliminato",azione("Ripristina","apri",s));
+  if((d.esterni||[]).includes(s))return riga(s.slice(11),"Occupato da Google Calendar");
+  return riga(s.slice(11),past(s)?"Passato":"Libero",past(s)?null:azione("Elimina slot","chiudi",s))}));
+ if(!slotsOf(g).length)$("slots").append(el("p","Giorno di chiusura."));
+ const list=d.pren.sort((a,b)=>a.slot.localeCompare(b.slot));
+ $("all").replaceChildren(...list.map(p=>{const r=riga(quando(p.slot),p.titolo+", ",azione("Annulla","annulla",p.slot)),a=el("a",p.tel,"tel");a.href="tel:"+p.tel.replace(/[^\d+]/g,"");r.firstChild.lastChild.append(a);return r}));
+ if(!list.length)$("all").append(el("p","Nessuna prenotazione in arrivo."));
+}
+function route(){const h=location.hash.slice(1),adm=h==="admin";$("site").hidden=adm;$("admin").hidden=!adm;$("menu").hidden=true;
+ if(adm)scrollTo(0,0);else if(h)$(h)?.scrollIntoView()}
+SERVIZI.forEach(([n,p])=>{const li=el("li");li.append(el("span",n),el("b",p+" €"));$("price").append(li);$("srv").add(new Option(`${n} (€${p})`,n))});
+const oggi=new Date(),max=new Date(Date.now()+60*864e5);
+$("data").min=$("day").min=iso(oggi);$("data").max=iso(max);$("day").value=iso(oggi);
+$("burger").onclick=()=>$("menu").hidden=!$("menu").hidden;
+$("data").onchange=run(showTimes);$("day").onchange=run(showAdmin);
+$("book").onclick=run(async()=>{const nome=$("nome").value.trim(),tel=$("tel").value.trim(),slot=scelto;
+ if(nome.length<2||tel.replace(/\D/g,"").length<6||!slot)return say("Inserisci nome, telefono, data e orario.");
+ $("book").disabled=true;
+ try{await api({a:"prenota",slot,nome,tel,servizio:$("srv").value});say(`Prenotato: ${quando(slot)}. Ti aspettiamo!`)}
+ finally{$("book").disabled=false;await showTimes()}});
+$("enter").onclick=run(async()=>{pw=$("pw").value;await showAdmin();$("login").hidden=true;$("panel").hidden=false});
+if(!API_URL){$("pw").placeholder="Modalità prova: premi Accedi"}
+onhashchange=route;route();run(showTimes)();
+</script></body></html>
