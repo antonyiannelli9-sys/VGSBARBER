@@ -18,9 +18,9 @@ Modificare `config/booking.js` prima del deploy:
   ```
 
 - Lasciare un giorno con `[]` per indicarlo come chiuso. Inserire le chiusure straordinarie in `closedDates` con formato `YYYY-MM-DD`.
-- `slotIntervalMinutes` regola ogni quanto proporre un nuovo orario di inizio; `maxAdvanceDays` limita quanto in avanti accettare prenotazioni.
+- `slotTimesByWeekday` contiene gli orari di inizio ammessi per ciascun giorno ISO; disponibilità e prenotazione validano entrambe questa lista. `maxAdvanceDays` limita quanto in avanti accettare prenotazioni.
 
-Durate e orari sono intenzionalmente non configurati nel file iniziale: finché non vengono impostati, il server non propone disponibilità e non accetta prenotazioni. Prezzi e catalogo pubblicati non sono una conferma che siano ancora quelli desiderati: verificarli prima del deploy.
+La configurazione attuale usa Europe/Rome, appuntamenti di 60 minuti, lunedì/martedì/giovedì/venerdì 09:30–13:00 e 14:30–19:00, sabato 09:00–18:30 continuato, mercoledì e domenica chiusi. Gli slot prenotabili sono esplicitati in `slotTimesByWeekday`; il server non genera orari intermedi. Prezzi e catalogo pubblicati non sono una conferma che siano ancora quelli desiderati: verificarli prima del deploy.
 
 ## 2. Configurare Supabase
 

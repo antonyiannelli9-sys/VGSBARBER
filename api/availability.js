@@ -9,6 +9,7 @@ const {
   getService,
   hasOpeningHours,
   isValidDate,
+  isSlotAvailable,
   serviceIsBookable,
   slotsForDate,
   zonedDateTimeToIso,
@@ -51,8 +52,7 @@ module.exports = async (req, res) => {
       ...bookings.map(({ start_at, end_at }) => ({ start: start_at, end: end_at })),
     ];
     const slots = slotsForDate(date, service, config)
-      .filter((slot) => !busy.some((period) =>
-        new Date(slot.startAt) < new Date(period.end) && new Date(slot.endAt) > new Date(period.start)))
+      .filter((slot) => isSlotAvailable(slot, busy))
       .map(({ startAt, time }) => ({ startAt, time }));
     send(res, 200, { date, serviceId, slots });
   } catch (error) {

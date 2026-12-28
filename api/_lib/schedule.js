@@ -95,12 +95,14 @@ function hasOpeningHours(openingHours) {
 }
 
 function slotsForDate(date, service, config) {
-  if (!Number.isInteger(config.slotIntervalMinutes) || config.slotIntervalMinutes < 1 ||
-      config.slotIntervalMinutes > 60) {
-    throw new HttpError(500, "invalid_schedule", "L’intervallo degli orari non è configurato correttamente.");
-  }
   if (config.closedDates.includes(date)) return [];
-  const periods = config.openingHours[weekday(date)] || [];
+  const day = weekday(date);
+  const periods = config.openingHours[day] || [];
+  const allowedTimes = config.slotTimesByWeekday?.[day];
+  if (!Array.isArray(allowedTimes) ||
+      new Set(allowedTimes).size !== allowedTimes.length) {
+    throw new HttpError(500, "invalid_schedule", "Gli orari prenotabili non sono configurati correttamente.");
+  }
   const results = [];
 
   for (const period of periods) {
@@ -117,7 +119,9 @@ function slotsForDate(date, service, config) {
       throw new HttpError(500, "invalid_schedule", "La configurazione delle pause non è valida.");
     }
 
-    for (let start = opening; start + service.durationMinutes <= closing; start += config.slotIntervalMinutes) {
+    for (const time of allowedTimes) {
+      const start = minutesOfDay(time);
+      if (start < opening || start + service.durationMinutes > closing) continue;
       const end = start + service.durationMinutes;
       if (breaks.some((pause) => start < pause.end && end > pause.start)) continue;
       const startTime = `${String(Math.floor(start / 60)).padStart(2, "0")}:${String(start % 60).padStart(2, "0")}`;
@@ -130,11 +134,18 @@ function slotsForDate(date, service, config) {
   return results;
 }
 
+function isSlotAvailable(slot, busyPeriods) {
+  return !busyPeriods.some((period) =>
+    new Date(slot.startAt) < new Date(period.end) &&
+    new Date(slot.endAt) > new Date(period.start));
+}
+
 module.exports = {
   addDays,
   getService,
   hasOpeningHours,
   isValidDate,
+  isSlotAvailable,
   serviceIsBookable,
   slotsForDate,
   zonedDateTimeToIso,

@@ -10,6 +10,7 @@ const {
   getService,
   hasOpeningHours,
   isValidDate,
+  isSlotAvailable,
   serviceIsBookable,
   slotsForDate,
   zonedDateTimeToIso,
@@ -160,12 +161,13 @@ module.exports = async (req, res) => {
       busyTimes(dayStart, dayEnd),
       listBookings(dayStart, dayEnd),
     ]);
-    const isBusy = [
+    const busy = [
       ...calendarBusy,
       ...bookings.map(({ start_at, end_at }) => ({ start: start_at, end: end_at })),
-    ].some((period) =>
-      new Date(slot.startAt) < new Date(period.end) && new Date(slot.endAt) > new Date(period.start));
-    if (isBusy) throw new HttpError(409, "slot_unavailable", "Questo orario è stato appena occupato. Scegline un altro.");
+    ];
+    if (!isSlotAvailable(slot, busy)) {
+      throw new HttpError(409, "slot_unavailable", "Questo orario è stato appena occupato. Scegline un altro.");
+    }
 
     const values = {
       idempotency_key: input.idempotencyKey,
