@@ -47,7 +47,7 @@ small{color:#999}a.tel{color:var(--p)}[hidden]{display:none!important}
 /* Piè di pagina */
 footer{border-top:1px solid #222;padding:3rem 1.2rem 2rem;text-align:center}
 .brand{display:flex;justify-content:center;align-items:center;gap:1.1rem;text-align:left}.brand img{height:76px;width:auto}
-.brand strong{display:block;font:700 1.8rem/1.2 Oswald,sans-serif;text-transform:uppercase}.brand b{color:var(--p)}.brand span{color:#999;font-size:.95rem}
+.brand strong{display:block;font:700 1.8rem/1.2 Oswald,sans-serif}.brand b{color:var(--p)}.brand span{color:#999;font-size:.95rem}
 .addr{margin:1.15rem 0 0;font-size:.98rem}.addr a{color:#ccc;text-decoration:none}.addr a:hover,.addr a:focus-visible{color:var(--p)}
 .social{display:flex;justify-content:center;gap:1rem;margin:1.4rem auto 0;padding-bottom:2rem;max-width:580px;border-bottom:1px solid #222}
 .social a{display:grid;place-items:center;width:52px;height:52px;border:1px solid #333;border-radius:50%;background:#111;color:#ddd;transition:color .2s,border-color .2s}
