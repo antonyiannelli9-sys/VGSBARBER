@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="leftSmoke" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f21aa6" stop-opacity=".85"/>
+      <stop offset=".48" stop-color="#ff36c1" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#c90b83" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="rightSmoke" x1="1" y1="0" x2="0" y2="1">
+      <stop stop-color="#f21aa6" stop-opacity=".85"/>
+      <stop offset=".48" stop-color="#ff36c1" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#c90b83" stop-opacity=".08"/>
+    </linearGradient>
+    <filter id="softSmoke" x="-20%" y="-15%" width="140%" height="135%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .024" numOctaves="2" seed="8" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="24" xChannelSelector="R" yChannelSelector="G" result="wisps"/>
+      <feGaussianBlur in="wisps" stdDeviation="7"/>
+    </filter>
+    <filter id="smokeGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+    <mask id="clearContent" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="560">
+      <rect width="1200" height="560" fill="#fff"/>
+      <path d="M280 0H920C920 180 875 390 800 520Q600 532 400 520C325 390 280 180 280 0Z" fill="#000" filter="url(#softMask)"/>
+    </mask>
+    <filter id="softMask" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="18 12"/>
+    </filter>
+    <path id="leftTrail" d="M-25-35 C75 18 32 77 101 121 C172 166 105 207 195 248 C268 282 203 323 316 365 C384 390 368 439 478 469 C526 482 565 501 620 540 C535 531 488 512 436 500 C350 480 326 446 251 425 C155 398 160 353 90 313 C16 271 74 226 12 183 C-41 145 22 99-25 64Z"/>
+    <path id="rightTrail" d="M1225-35 C1125 18 1168 77 1099 121 C1028 166 1095 207 1005 248 C932 282 997 323 884 365 C816 390 832 439 722 469 C674 482 635 501 580 540 C665 531 712 512 764 500 C850 480 874 446 949 425 C1045 398 1040 353 1110 313 C1184 271 1126 226 1188 183 C1241 145 1178 99 1225 64Z"/>
+  </defs>
+  <g class="smoke-left" mask="url(#clearContent)">
+    <use href="#leftTrail" fill="url(#leftSmoke)" opacity=".42" filter="url(#smokeGlow)"/>
+    <use href="#leftTrail" fill="url(#leftSmoke)" opacity=".82" filter="url(#softSmoke)"/>
+    <path d="M-12-10 C84 62 37 108 126 165 C217 222 121 254 234 306 C330 350 253 395 388 432 C453 451 503 474 574 522" fill="none" stroke="#ff43c2" stroke-opacity=".33" stroke-width="46" stroke-linecap="round" filter="url(#softSmoke)"/>
+    <path d="M-5-5 C52 48 78 85 91 119 C117 178 82 206 163 253 C224 290 223 318 278 347 C328 373 339 396 383 415" fill="none" stroke="#f51cac" stroke-opacity=".3" stroke-width="18" stroke-linecap="round" filter="url(#softSmoke)"/>
+  </g>
+  <g class="smoke-right" mask="url(#clearContent)">
+    <use href="#rightTrail" fill="url(#rightSmoke)" opacity=".42" filter="url(#smokeGlow)"/>
+    <use href="#rightTrail" fill="url(#rightSmoke)" opacity=".82" filter="url(#softSmoke)"/>
+    <path d="M1212-10 C1116 62 1163 108 1074 165 C983 222 1079 254 966 306 C870 350 947 395 812 432 C747 451 697 474 626 522" fill="none" stroke="#ff43c2" stroke-opacity=".33" stroke-width="46" stroke-linecap="round" filter="url(#softSmoke)"/>
+    <path d="M1205-5 C1148 48 1122 85 1109 119 C1083 178 1118 206 1037 253 C976 290 977 318 922 347 C872 373 861 396 817 415" fill="none" stroke="#f51cac" stroke-opacity=".3" stroke-width="18" stroke-linecap="round" filter="url(#softSmoke)"/>
+  </g>
+  <style>
+    .smoke-left,.smoke-right{transform-box:view-box;animation:smoke-arrival 4.2s cubic-bezier(.16,.62,.34,1) both}
+    .smoke-left{transform-origin:0 0}
+    .smoke-right{transform-origin:100% 0}
+    .smoke-left{--start-transform:translate(-12px,-34px) scale(.34,.62)}
+    .smoke-right{--start-transform:translate(12px,-34px) scale(.34,.62)}
+    @keyframes smoke-arrival{from{opacity:0;transform:var(--start-transform)}to{opacity:1;transform:none}}
+    @media(max-width:700px){#clearContent path{d:path("M180 0H1020C1020 170 940 390 780 520Q600 532 420 520C260 390 180 170 180 0Z")}}
+    @media(prefers-reduced-motion:reduce){.smoke-left,.smoke-right{animation:none;opacity:1;transform:none}}
+  </style>
+</svg>
