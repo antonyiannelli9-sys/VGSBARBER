@@ -79,20 +79,24 @@
     const logoLeft = logoBounds.left - heroBounds.left;
     const logoRight = logoBounds.right - heroBounds.left;
     const logoBottom = logoBounds.bottom - heroBounds.top;
-    const baseCount = width < 600 ? 92 : 150;
+    const baseCount = width < 600 ? 44 : 72;
     particles = Array.from({ length: baseCount }, (_, index) => {
       const side = index % 2 === 0 ? -1 : 1;
       const u = 0.12 + Math.pow(Math.random(), 0.7) * 0.86;
+      const cloudDepth = side < 0
+        ? random(width * 0.02, width * 0.11)
+        : random(width * 0.02, width * 0.11);
       const targetX = side < 0
-        ? logoLeft - width * 0.025
-        : logoRight + width * 0.025;
+        ? logoLeft - cloudDepth
+        : logoRight + cloudDepth;
       return {
         side,
         u,
         targetX,
-        endY: Math.min(height - 8, logoBottom + 5),
+        targetY: random(Math.max(logoTop - height * 0.08, 40), Math.min(logoBottom + height * 0.11, height - 40)),
+        startY: random(height * 0.12, Math.min(height * 0.78, logoBottom)),
         delay: random(0, 0.6),
-        size: random(Math.max(8, width * 0.02), Math.max(20, width * 0.14)),
+        size: random(Math.max(34, width * 0.065), Math.max(58, width * 0.13)),
         opacity: random(0.55, 0.92),
         sprite: sprites[Math.floor(Math.random() * sprites.length)],
         phase: random(0, Math.PI * 2),
@@ -120,14 +124,16 @@
       const endX = particle.targetX;
       const drift = formation < 1 ? 0 : Math.sin(elapsed * 0.12 + particle.phase) * 1.5;
       const x = startX + (endX - startX) * eased + Math.sin(eased * Math.PI) * particle.bend + drift;
-      const y = -particle.size * 0.35 + (particle.endY + particle.size * 0.25) * eased
-        + Math.cos(elapsed * 0.1 + particle.phase) * (formation < 1 ? 0 : 1.2);
+      const y = particle.startY + (particle.targetY - particle.startY) * eased
+        + Math.cos(elapsed * 0.1 + particle.phase) * (formation < 1 ? 0 : Math.min(12, particle.size * 0.08));
       const scale = 0.16 + eased * 0.84;
       const size = particle.size * scale;
       let opacity = particle.opacity * (0.32 + formation * 0.68);
 
       if (x > logoLeft && x < logoRight && y > logoTop && y < logoBottom) opacity *= 0.18;
       const endFade = Math.max(0.12, 1 - Math.max(0, eased - 0.82) * 3);
+      const topFade = Math.max(0, Math.min(1, y / (height * 0.16)));
+      opacity *= topFade;
       opacity *= endFade;
 
       context.globalAlpha = Math.min(1, opacity * 1.35);
