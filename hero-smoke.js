@@ -128,6 +128,8 @@
 
       if (x > logoLeft && x < logoRight && y > logoTop && y < logoBottom) opacity *= 0.18;
       const endFade = Math.max(0.12, 1 - Math.max(0, eased - 0.82) * 3);
+      const topFade = Math.max(0, Math.min(1, y / (height * 0.16)));
+      opacity *= topFade;
       opacity *= endFade;
 
       context.globalAlpha = Math.min(1, opacity * 1.35);
