@@ -6,6 +6,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const config = require("../config/booking");
+const servicesApi = require("../api/services");
 const {
   addDays,
   isSlotAvailable,
@@ -38,14 +39,29 @@ test("service IDs, names, prices, timezone and 60-minute durations remain config
   assert.equal(config.timezone, "Europe/Rome");
   assert.deepEqual(config.services.map(({ id, name, priceCents }) => [id, name, priceCents]), [
     ["taglio-uomo", "Taglio uomo", 1300],
-    ["shampoo", "Shampoo", 500],
     ["taglio-shampoo", "Taglio + shampoo", 1500],
     ["barba", "Barba", 800],
     ["taglio-barba", "Taglio + barba", 1800],
-    ["taglio-barba-shampoo", "Taglio + barba + shampoo", 2000],
+    ["shampoo", "Shampoo", 500],
     ["taglio-bimbo", "Taglio bimbo (0-10 anni)", 1000],
+    ["taglio-barba-shampoo", "Taglio + barba + shampoo", 2000],
   ]);
   assert.ok(config.services.every(({ durationMinutes }) => durationMinutes === 60));
+});
+
+test("services API publishes the same ordered names and prices as the configured catalog", () => {
+  const response = {
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
+    status(code) { this.statusCode = code; return this; },
+    json(body) { this.body = body; return this; },
+  };
+  servicesApi({ method: "GET" }, response);
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(
+    response.body.services.map(({ id, name, priceCents }) => [id, name, priceCents]),
+    config.services.map(({ id, name, priceCents }) => [id, name, priceCents]),
+  );
 });
 
 test("opening sessions and allowed start times match every requested weekday", () => {
@@ -148,19 +164,23 @@ test("browser frontend uses the backend endpoints and exact booking request cont
       this.hidden = false;
       this.disabled = false;
       this.dataset = {};
+      this.style = {};
+      this.attributes = {};
+      this.scrollIntoViewCalls = 0;
     }
+    setAttribute(name, value) { this.attributes[name] = value; }
     append(...items) { this.children.push(...items); }
     replaceChildren(...items) { this.children = [...items]; }
     add(item) { this.children.push(item); }
     querySelectorAll(tag) { return this.children.filter((item) => item.tagName === tag); }
     reportValidity() { return true; }
-    scrollIntoView() {}
+    scrollIntoView() { this.scrollIntoViewCalls += 1; }
   }
 
   const ids = [
     "burger", "srv", "price", "service-summary", "data", "times", "book", "msg", "booking-confirmation",
     "confirmation-details", "first-name", "last-name", "tel", "email", "website", "site",
-    "admin", "menu",
+    "admin", "admin-services", "menu", "prenota",
   ];
   const elements = new Map(ids.map((id) => [id, new Element()]));
   const monday = nextMonday();
@@ -210,8 +230,25 @@ test("browser frontend uses the backend endpoints and exact booking request cont
     await new Promise((resolve) => setImmediate(resolve));
   }
   assert.equal(calls[0].url, "/api/services");
-  elements.get("srv").value = config.services[0].id;
-  await elements.get("srv").onchange();
+  assert.equal(elements.get("price").children.length, 7);
+  assert.equal(elements.get("admin-services").children.length, 7);
+  assert.deepEqual(
+    elements.get("price").children.map((card) => card.children.at(-2).textContent),
+    config.services.map(({ name }) => name),
+  );
+  assert.deepEqual(
+    elements.get("admin-services").children.map((item) => item.children[1].textContent),
+    config.services.map(({ priceCents }) =>
+      new Intl.NumberFormat("it-IT", {
+        style: "currency",
+        currency: "EUR",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }).format(priceCents / 100)),
+  );
+  await elements.get("price").children[0].onclick();
+  assert.equal(elements.get("srv").value, config.services[0].id);
+  assert.equal(elements.get("prenota").scrollIntoViewCalls, 1);
   assert.match(calls[1].url, /^\/api\/availability\?/);
   elements.get("times").children[0].onclick();
   await elements.get("book").onclick();

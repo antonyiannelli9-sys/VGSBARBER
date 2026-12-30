@@ -6,6 +6,16 @@ let selectedSlot = null;
 let idempotencyKey = crypto.randomUUID();
 let messageTimer;
 
+const SERVICE_ICONS = {
+  "taglio-uomo": ["forbici"],
+  "taglio-shampoo": ["forbici", "shampoo"],
+  barba: ["barba"],
+  "taglio-barba": ["forbici", "barba"],
+  shampoo: ["shampoo"],
+  "taglio-bimbo": ["forbici", "bimbo"],
+  "taglio-barba-shampoo": ["forbici", "barba", "shampoo"],
+};
+
 function node(tag, text, className) {
   const element = document.createElement(tag);
   element.textContent = text || "";
@@ -56,14 +66,43 @@ function setServiceSummary(service) {
 
 function renderServices(data) {
   const list = $("price");
+  const adminList = $("admin-services");
   const select = $("srv");
   list.replaceChildren();
+  adminList.replaceChildren();
   for (const service of data.services) {
-    const item = node("li");
-    item.append(node("span", service.name));
-    item.append(node("b", new Intl.NumberFormat("it-IT", { style: "currency", currency: data.currency })
-      .format(service.priceCents / 100)));
-    list.append(item);
+    const formattedPrice = new Intl.NumberFormat("it-IT", {
+      style: "currency",
+      currency: data.currency,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    })
+      .format(service.priceCents / 100);
+    const card = node("button", "", `price-card${service.id === "taglio-barba-shampoo" ? " price-card--premium" : ""}`);
+    card.type = "button";
+    card.setAttribute("aria-label", `${service.name}, ${formattedPrice}. Seleziona per prenotare.`);
+    const icons = node("span", "", "price-card-icons");
+    icons.setAttribute("aria-hidden", "true");
+    for (const icon of SERVICE_ICONS[service.id] || []) {
+      const iconElement = node("span", "", "price-card-icon");
+      iconElement.style.webkitMaskImage = `url("/assets/icona-${icon}.svg")`;
+      iconElement.style.maskImage = `url("/assets/icona-${icon}.svg")`;
+      icons.append(iconElement);
+    }
+    card.append(icons);
+    if (service.id === "taglio-barba-shampoo") card.append(node("span", "PREMIUM", "price-card-badge"));
+    card.append(node("span", service.name, "price-card-name"));
+    card.append(node("span", formattedPrice, "price-card-price"));
+    card.onclick = async () => {
+      $("srv").value = service.id;
+      await $("srv").onchange();
+      $("prenota").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    list.append(card);
+    const adminItem = node("li");
+    adminItem.append(node("span", service.name));
+    adminItem.append(node("b", formattedPrice));
+    adminList.append(adminItem);
     select.add(new Option(service.name, service.id));
   }
 }

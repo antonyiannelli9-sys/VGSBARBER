@@ -6,7 +6,7 @@
 <main>
 <div id="site">
 <section class="hero" id="home"><canvas class="hero-smoke" aria-hidden="true"></canvas><img src="/logo-nuovo.png" width="600" height="423" alt="VG’s Barber"><h1>Stile, carattere, <b>precisione.</b></h1></section>
-<section id="listino"><h2>Listino <b>prezzi</b></h2><ul id="price"></ul></section>
+<section id="listino"><h2>Listino <b>prezzi</b></h2><div id="price" class="price-grid"></div></section>
 <section id="prenota" class="card booking-card"><h2>Prenota <b>il tuo posto</b></h2><p><small>Scegli il servizio e l’orario: riceverai conferma solo dopo la sincronizzazione con il calendario.</small></p>
 <div class="booking-fields">
 <div><label for="srv">Servizio</label><select id="srv" required><option value="">Seleziona un servizio</option></select></div>
@@ -42,7 +42,8 @@
 </section>
 </div>
 <div id="admin" hidden><h2>Area <b>admin</b></h2>
-<p>La vecchia area dimostrativa locale è stata rimossa. Le prenotazioni sono consultabili in modo protetto dal progetto Supabase; nessuna chiave amministrativa è esposta nel sito pubblico.</p></div>
+<p>La vecchia area dimostrativa locale è stata rimossa. Le prenotazioni sono consultabili in modo protetto dal progetto Supabase; nessuna chiave amministrativa è esposta nel sito pubblico.</p>
+<h3>Catalogo servizi</h3><ul id="admin-services"></ul></div>
 </main><footer>
 <div class="brand"><img src="/logo-nuovo.png" width="600" height="423" alt=""><div><strong>VG's <b>BARBER</b></strong><span>Stile, Precisione, Carattere.</span></div></div>
 <p class="addr"><a href="https://share.google/wAdi67NQrsC5B3Cnv" target="_blank" rel="noopener">Via S. Rocco, 127, 85010 Gallicchio PZ</a></p>
