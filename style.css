@@ -8,16 +8,13 @@ button.alt{background:#000;border:1px solid #444;box-shadow:none}button.on{backg
 #burger{background:none;box-shadow:none;font-size:1.7rem;padding:0 .3rem}
 #menu{position:absolute;top:100%;right:0;left:0;background:#111;padding:.5rem 1.5rem}#menu a{display:block;color:#fff;text-decoration:none;padding:.6rem}
 main{max-width:620px;margin:auto;padding:1.5rem 1.2rem}section{margin-bottom:3.5rem;scroll-margin-top:5rem}
-.hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(460px,68vh,580px);width:100vw;margin-left:calc(50% - 50vw);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse 58% 68% at 50% 42%,rgba(232,54,159,.18),rgba(232,54,159,.08) 42%,transparent 72%)}
-.hero::before,.hero::after{content:"";position:absolute;z-index:0;width:clamp(210px,29vw,390px);height:clamp(210px,38vh,330px);top:24%;border-radius:48% 52% 58% 42%;background:radial-gradient(circle at 45% 48%,rgba(232,54,159,.48) 0,rgba(232,54,159,.32) 24%,rgba(232,54,159,.13) 48%,transparent 72%);filter:blur(18px);pointer-events:none;mix-blend-mode:screen}
-.hero::before{left:-11%;transform:rotate(-8deg);animation:hero-cloud-left 7s ease-in-out infinite alternate}
-.hero::after{right:-11%;transform:rotate(8deg);animation:hero-cloud-right 8s ease-in-out infinite alternate}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(460px,68vh,580px);width:100vw;margin-left:calc(50% - 50vw);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#000}
+.hero::before{content:"";position:absolute;inset:-8% -4%;z-index:0;background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 18%,transparent 82%,rgba(0,0,0,.18)),url("/hero-smoke.jpg") center 58%/cover no-repeat;filter:saturate(1.18) contrast(1.08);opacity:.92;pointer-events:none}
+.hero::after{display:none}
 .hero> :not(.hero-smoke){position:relative;z-index:1}
 .hero img{width:min(430px,86%);height:auto;filter:drop-shadow(0 0 40px #e8369f99) drop-shadow(0 0 70px #e8369f66)}
-.hero canvas.hero-smoke{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.28}
+.hero canvas.hero-smoke{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.18}
 .hero h1{margin:.25em 0 0}
-@keyframes hero-cloud-left{to{transform:translate(18px,-12px) rotate(-3deg)}}
-@keyframes hero-cloud-right{to{transform:translate(-18px,-10px) rotate(3deg)}}
 .pill{display:table;margin:2rem auto;border:1px solid #e8369f66;border-radius:99px;padding:.4rem 1.4rem;color:var(--p);letter-spacing:.1em;font-size:.95rem}
 .hero p{color:#ccc;font-weight:300;font-size:1.15rem}
 .whatsapp-cta{text-align:center;margin:-1.5rem 0 3.5rem}
