@@ -98,6 +98,12 @@ async function busyTimes(start, end) {
   return calendar.busy || [];
 }
 
+async function getCalendarEvent(eventId) {
+  return calendarRequest(`/calendars/{calendarId}/events/${encodeURIComponent(eventId)}`, {
+    method: "GET",
+  });
+}
+
 function eventIdForBooking(bookingId) {
   return bookingId.replace(/-/g, "").toLowerCase();
 }
@@ -133,4 +139,4 @@ async function createBookingEvent(booking) {
   return eventId;
 }
 
-module.exports = { busyTimes, calendarConfig, createBookingEvent };
+module.exports = { busyTimes, calendarConfig, createBookingEvent, getCalendarEvent };

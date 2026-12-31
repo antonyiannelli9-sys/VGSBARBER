@@ -267,3 +267,106 @@ test("browser frontend uses the backend endpoints and exact booking request cont
   assert.equal(body.phone, "3401234567");
   assert.equal(body.email, "marco@example.test");
 });
+
+test("Google event diagnostic is read-only, authorized, and returns only the approved fields", async () => {
+  const { privateKey } = crypto.generateKeyPairSync("rsa", {
+    modulusLength: 2048,
+    privateKeyEncoding: { type: "pkcs8", format: "pem" },
+    publicKeyEncoding: { type: "spki", format: "pem" },
+  });
+  const env = {
+    CRON_SECRET: process.env.CRON_SECRET,
+    GOOGLE_SERVICE_ACCOUNT_EMAIL: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+    GOOGLE_PRIVATE_KEY: process.env.GOOGLE_PRIVATE_KEY,
+    GOOGLE_CALENDAR_ID: process.env.GOOGLE_CALENDAR_ID,
+  };
+  process.env.CRON_SECRET = "test-cron-secret";
+  process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL = "service-account@example.test";
+  process.env.GOOGLE_PRIVATE_KEY = privateKey;
+  process.env.GOOGLE_CALENDAR_ID = "v.galoppante@gmail.com";
+
+  const originalFetch = global.fetch;
+  const requests = [];
+  global.fetch = async (url, options = {}) => {
+    requests.push({ url, options });
+    if (url === "https://oauth2.googleapis.com/token") {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ access_token: "test-access-token", expires_in: 3600 }),
+      };
+    }
+    if (url === "https://www.googleapis.com/calendar/v3/calendars/v.galoppante%40gmail.com/events/12830edc23eb496f91010591721ef1cf") {
+      if (requests.filter(({ url: requestUrl }) => requestUrl.includes("googleapis.com/calendar/v3/")).length === 1) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({
+            id: "12830edc23eb496f91010591721ef1cf",
+            htmlLink: "https://calendar.google.com/event?eid=test",
+            summary: "Taglio uomo - Cliente",
+            start: { dateTime: "2026-12-31T10:00:00+01:00" },
+            end: { dateTime: "2026-12-31T11:00:00+01:00" },
+            extendedProperties: { private: { bookingId: "booking-uuid", hidden: "not returned" } },
+            description: "not returned",
+          }),
+        };
+      }
+      return {
+        ok: false,
+        status: 404,
+        text: async () => JSON.stringify({ error: { status: "NOT_FOUND" } }),
+      };
+    }
+    throw new Error("Unexpected request");
+  };
+
+  try {
+    const handler = require("../api/_diagnostics/google-event");
+    const invoke = async (method, authorization) => {
+      const response = {
+        headers: {},
+        setHeader(name, value) { this.headers[name] = value; },
+        status(code) { this.statusCode = code; return this; },
+        json(body) { this.body = body; return this; },
+      };
+      await handler({ method, headers: { authorization } }, response);
+      return response;
+    };
+
+    const unauthorized = await invoke("GET", "Bearer wrong-secret");
+    assert.equal(unauthorized.statusCode, 401);
+    assert.equal(requests.length, 0);
+
+    const wrongMethod = await invoke("POST", "Bearer test-cron-secret");
+    assert.equal(wrongMethod.statusCode, 405);
+    assert.equal(requests.length, 0);
+
+    const found = await invoke("GET", "Bearer test-cron-secret");
+    assert.equal(found.statusCode, 200);
+    assert.deepEqual(found.body, {
+      status: 200,
+      id: "12830edc23eb496f91010591721ef1cf",
+      htmlLink: "https://calendar.google.com/event?eid=test",
+      summary: "Taglio uomo - Cliente",
+      start: { dateTime: "2026-12-31T10:00:00+01:00" },
+      end: { dateTime: "2026-12-31T11:00:00+01:00" },
+      extendedProperties: { private: { bookingId: "booking-uuid" } },
+    });
+    const eventRequests = requests.filter(({ url }) => url.includes("googleapis.com/calendar/v3/"));
+    assert.equal(eventRequests.length, 1);
+    assert.equal(eventRequests[0].options.method, "GET");
+    assert.equal(eventRequests[0].options.headers.Authorization, "Bearer test-access-token");
+
+    const missing = await invoke("GET", "Bearer test-cron-secret");
+    assert.equal(missing.statusCode, 404);
+    assert.deepEqual(missing.body, { status: 404, message: "Evento non trovato." });
+    assert.equal(requests.filter(({ url }) => url.includes("googleapis.com/calendar/v3/")).length, 2);
+  } finally {
+    global.fetch = originalFetch;
+    for (const [key, value] of Object.entries(env)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+});
